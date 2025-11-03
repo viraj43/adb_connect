@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Device Diagnostic</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .device-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .device-card {
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        .device-card.working {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        .device-card.not-working {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        .device-card h3 {
+            margin-top: 0;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .info {
+            background: #d1ecf1;
+            border-left: 4px solid #0c5460;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #0c5460;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #856404;
+        }
+        .code {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+        }
+        .check-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        @media (max-width: 768px) {
+            .device-compare {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔍 Multi-Device Diagnostic</h1>
+        <p>One device shows, one doesn't? Let's find out why!</p>
+    </div>
+
+    <div class="card">
+        <h2>Device Detection Test</h2>
+        <button onclick="scanAllDevices()">🔄 Scan for ALL USB Devices</button>
+        <button onclick="scanAndroidDevices()">📱 Scan for Android Devices</button>
+        <div id="scanResults"></div>
+    </div>
+
+    <div class="card">
+        <h2>Common Reasons Why Second Device Doesn't Show</h2>
+        
+        <div class="device-compare">
+            <div class="device-card working">
+                <h3>✅ Working Device</h3>
+                <ul>
+                    <li>USB Debugging: ON</li>
+                    <li>Authorization: Allowed</li>
+                    <li>Cable: Data transfer</li>
+                    <li>USB Mode: File Transfer</li>
+                    <li>Developer Options: Enabled</li>
+                </ul>
+            </div>
+            <div class="device-card not-working">
+                <h3>❌ Not Showing Device</h3>
+                <ul>
+                    <li>USB Debugging: Maybe OFF? ⚠️</li>
+                    <li>Authorization: Not allowed? ⚠️</li>
+                    <li>Cable: Charge only? ⚠️</li>
+                    <li>USB Mode: Charging only? ⚠️</li>
+                    <li>Developer Options: Disabled? ⚠️</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Comparison Checklist</h2>
+        <p>For the device that's NOT showing, check these:</p>
+        
+        <div class="check-item">
+            <strong>1. USB Debugging Enabled?</strong><br>
+            Settings → Developer Options → USB debugging<br>
+            <em>This is the #1 reason devices don't appear!</em>
+        </div>
+
+        <div class="check-item">
+            <strong>2. Developer Options Unlocked?</strong><br>
+            Settings → About Phone → Tap "Build Number" 7 times<br>
+            <em>Some people forget this step!</em>
+        </div>
+
+        <div class="check-item">
+            <strong>3. Different USB Cable?</strong><br>
+            Try using the SAME cable as the working device<br>
+            <em>Some cables only support charging</em>
+        </div>
+
+        <div class="check-item">
+            <strong>4. Different USB Port?</strong><br>
+            Try the SAME USB port as the working device<br>
+            <em>Some ports have issues</em>
+        </div>
+
+        <div class="check-item">
+            <strong>5. Screen Unlocked?</strong><br>
+            Keep the screen unlocked when connecting<br>
+            <em>Some devices hide USB options when locked</em>
+        </div>
+
+        <div class="check-item">
+            <strong>6. USB Mode Selected?</strong><br>
+            Pull down notification → Tap USB notification → Select "File Transfer"<br>
+            <em>Default might be "Charging only"</em>
+        </div>
+
+        <div class="check-item">
+            <strong>7. Authorization Popup?</strong><br>
+            Did you see "Allow USB debugging?" popup?<br>
+            <em>If not, the device isn't in debug mode</em>
+        </div>
+
+        <div class="check-item">
+            <strong>8. Same Android Version?</strong><br>
+            Older Android versions (< 4.2) don't support WebUSB well<br>
+            <em>Check: Settings → About Phone → Android version</em>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Device-Specific Issues</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Brand</th>
+                    <th>Common Issue</th>
+                    <th>Fix</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Samsung</strong></td>
+                    <td>Extra debugging option</td>
+                    <td>Enable "Install via USB" in Developer Options</td>
+                </tr>
+                <tr>
+                    <td><strong>Xiaomi/MIUI</strong></td>
+                    <td>Security settings</td>
+                    <td>Enable "USB debugging (Security settings)" AND "Install via USB"</td>
+                </tr>
+                <tr>
+                    <td><strong>Huawei</strong></td>
+                    <td>HiSuite interference</td>
+                    <td>Disable HiSuite mode in USB settings</td>
+                </tr>
+                <tr>
+                    <td><strong>Oppo/Realme</strong></td>
+                    <td>Additional permission</td>
+                    <td>Settings → Additional Settings → Developer Options → All options</td>
+                </tr>
+                <tr>
+                    <td><strong>Vivo</strong></td>
+                    <td>Hidden options</td>
+                    <td>May need to enable multiple times</td>
+                </tr>
+                <tr>
+                    <td><strong>OnePlus</strong></td>
+                    <td>OxygenOS specific</td>
+                    <td>Try PTP mode instead of MTP</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Quick Test</h2>
+        <div class="info">
+            <strong>Try this RIGHT NOW with the non-working device:</strong><br><br>
+            1. Disconnect the device<br>
+            2. Go to Settings → Developer Options<br>
+            3. Turn OFF "USB debugging"<br>
+            4. Turn it back ON<br>
+            5. Find "Revoke USB debugging authorizations" and tap it<br>
+            6. Reconnect the device<br>
+            7. Look for "Allow USB debugging?" popup on phone<br>
+            8. Tap "Allow" and check "Always allow"<br>
+            9. Try connecting again on this page
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Advanced Diagnostics</h2>
+        <button onclick="showVendorIds()">📋 Show Supported Vendor IDs</button>
+        <button onclick="testPermissions()">🔐 Test USB Permissions</button>
+        <div id="advancedResults"></div>
+    </div>
+
+    <div class="card">
+        <h2>What Brand/Model Are Your Devices?</h2>
+        <div class="warning">
+            <strong>Tell me:</strong><br>
+            • Device 1 (working): Brand and model?<br>
+            • Device 2 (not showing): Brand and model?<br>
+            <br>
+            Different brands have different quirks. This info helps me give you the exact fix!
+        </div>
+    </div>
+
+    <script>
+        const VENDOR_IDS = [
+            { id: 0x18D1, name: 'Google' },
+            { id: 0x04E8, name: 'Samsung' },
+            { id: 0x2717, name: 'Xiaomi' },
+            { id: 0x2A70, name: 'OnePlus' },
+            { id: 0x0BB4, name: 'HTC' },
+            { id: 0x12D1, name: 'Huawei' },
+            { id: 0x0FCE, name: 'Sony' },
+            { id: 0x22B8, name: 'Motorola' },
+            { id: 0x1004, name: 'LG' },
+            { id: 0x0955, name: 'NVIDIA' },
+            { id: 0x05C6, name: 'Qualcomm' },
+            { id: 0x1F3A, name: 'Allwinner' },
+            { id: 0x2916, name: 'Vivo' },
+            { id: 0x2D95, name: 'Oppo' },
+            { id: 0x19D2, name: 'ZTE' },
+            { id: 0x1EBF, name: 'Realme' },
+        ];
+
+        async function scanAllDevices() {
+            const results = document.getElementById('scanResults');
+            results.innerHTML = '<p>Scanning all USB devices...</p>';
+
+            try {
+                const devices = await navigator.usb.getDevices();
+                
+                if (devices.length === 0) {
+                    results.innerHTML = `
+                        <div class="warning">
+                            <strong>No devices previously authorized.</strong><br>
+                            This is normal if you haven't connected before.<br>
+                            Click "Scan for Android Devices" to connect new devices.
+                        </div>
+                    `;
+                } else {
+                    let html = `<h3>Found ${devices.length} Previously Authorized Device(s):</h3>`;
+                    
+                    devices.forEach((device, i) => {
+                        const vendor = VENDOR_IDS.find(v => v.id === device.vendorId);
+                        const vendorName = vendor ? vendor.name : 'Unknown';
+                        
+                        html += `
+                            <div class="info">
+                                <strong>Device ${i + 1}:</strong><br>
+                                Name: ${device.productName || 'Unknown'}<br>
+                                Manufacturer: ${device.manufacturerName || 'Unknown'}<br>
+                                Vendor: ${vendorName} (0x${device.vendorId.toString(16).padStart(4, '0')})<br>
+                                Product ID: 0x${device.productId.toString(16).padStart(4, '0')}<br>
+                                Serial: ${device.serialNumber || 'Not available'}
+                            </div>
+                        `;
+                    });
+                    
+                    results.innerHTML = html;
+                }
+            } catch (error) {
+                results.innerHTML = `<div class="warning">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function scanAndroidDevices() {
+            const results = document.getElementById('scanResults');
+            results.innerHTML = '<p>Opening device selector...</p>';
+
+            try {
+                const device = await navigator.usb.requestDevice({
+                    filters: VENDOR_IDS
+                });
+
+                const vendor = VENDOR_IDS.find(v => v.id === device.vendorId);
+                const vendorName = vendor ? vendor.name : 'Unknown';
+
+                let html = `
+                    <div class="info">
+                        <strong>✅ Device Selected!</strong><br><br>
+                        <strong>Name:</strong> ${device.productName || 'Unknown'}<br>
+                        <strong>Manufacturer:</strong> ${device.manufacturerName || 'Unknown'}<br>
+                        <strong>Brand:</strong> ${vendorName}<br>
+                        <strong>Vendor ID:</strong> 0x${device.vendorId.toString(16).padStart(4, '0')}<br>
+                        <strong>Product ID:</strong> 0x${device.productId.toString(16).padStart(4, '0')}<br>
+                        <strong>Serial:</strong> ${device.serialNumber || 'Not available'}<br>
+                        <br>
+                        <strong>This device is now authorized!</strong>
+                    </div>
+                `;
+
+                // Check if we can open and find ADB interface
+                await device.open();
+                
+                if (device.configuration === null) {
+                    await device.selectConfiguration(1);
+                }
+
+                let adbInterface = null;
+                for (const iface of device.configuration.interfaces) {
+                    const alt = iface.alternates[0];
+                    if (alt.interfaceClass === 255 && 
+                        alt.interfaceSubclass === 66 && 
+                        alt.interfaceProtocol === 1) {
+                        adbInterface = iface;
+                        break;
+                    }
+                }
+
+                if (adbInterface) {
+                    html += `
+                        <div class="info" style="background: #d4edda; border-color: #28a745; color: #155724;">
+                            <strong>✅ ADB INTERFACE FOUND!</strong><br>
+                            Interface Number: ${adbInterface.interfaceNumber}<br>
+                            <br>
+                            <strong>This device has USB debugging enabled and is ready to use!</strong>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="warning">
+                            <strong>❌ ADB INTERFACE NOT FOUND</strong><br>
+                            This device does NOT have USB debugging enabled!<br>
+                            <br>
+                            <strong>Fix:</strong><br>
+                            1. Go to Settings → Developer Options<br>
+                            2. Enable "USB debugging"<br>
+                            3. Disconnect and reconnect<br>
+                            4. Try again
+                        </div>
+                    `;
+                }
+
+                await device.close();
+                results.innerHTML = html;
+
+            } catch (error) {
+                if (error.message.includes('No device selected')) {
+                    results.innerHTML = `
+                        <div class="info">
+                            You cancelled device selection or no devices were shown.<br>
+                            <br>
+                            <strong>If no devices appeared in the list:</strong><br>
+                            1. USB debugging is not enabled, OR<br>
+                            2. Cable doesn't support data transfer, OR<br>
+                            3. Device brand not in supported list
+                        </div>
+                    `;
+                } else {
+                    results.innerHTML = `<div class="warning">Error: ${error.message}</div>`;
+                }
+            }
+        }
+
+        function showVendorIds() {
+            const results = document.getElementById('advancedResults');
+            let html = '<h3>Supported Android Brands:</h3><div class="code">';
+            
+            VENDOR_IDS.forEach(vendor => {
+                html += `${vendor.name.padEnd(15)} - Vendor ID: 0x${vendor.id.toString(16).padStart(4, '0')}<br>`;
+            });
+            
+            html += '</div>';
+            html += `
+                <div class="info">
+                    <strong>Is your second device brand in this list?</strong><br>
+                    If not, that might be why it doesn't show up!<br>
+                    <br>
+                    Some lesser-known brands might not be included.
+                </div>
+            `;
+            
+            results.innerHTML = html;
+        }
+
+        async function testPermissions() {
+            const results = document.getElementById('advancedResults');
+            
+            if (!navigator.permissions) {
+                results.innerHTML = '<div class="info">Permissions API not available in this browser.</div>';
+                return;
+            }
+
+            try {
+                const result = await navigator.permissions.query({ name: 'usb' });
+                results.innerHTML = `
+                    <div class="info">
+                        <strong>USB Permission Status:</strong> ${result.state}<br>
+                        <br>
+                        <strong>States:</strong><br>
+                        • "granted" = You have permission<br>
+                        • "prompt" = Will ask for permission<br>
+                        • "denied" = Permission denied (you may need to reset browser settings)
+                    </div>
+                `;
+            } catch (error) {
+                results.innerHTML = `<div class="info">Permission query not supported: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
